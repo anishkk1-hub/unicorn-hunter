@@ -1,0 +1,10 @@
+.netlify
+.env*
+node_modules
+dist
+.codex
+*.zip
+
+Hunter-Access*.txt
+*.pem
+*.key
