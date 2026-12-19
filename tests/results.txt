@@ -1,0 +1,28 @@
+
+> unicorn-hunter-ai@1.0.0 test
+> node --test tests/core.mjs
+
+✔ real SEC sample identity, periods, provenance (4.246215ms)
+✔ invalid data & loss multiples suppressed (0.261633ms)
+✔ weights, reproducibility, eligibility and high leverage (12.823372ms)
+✔ scenario compounding, dilution and exchange rates (0.224376ms)
+✔ social deduplication and feed host restriction (2.819433ms)
+✔ outage preserves last working inputs (2.455306ms)
+✔ auth, origin, access limits, blob archive, settings, logout & Dublin DST (352.987589ms)
+✔ headers and private deployment boundary (0.227081ms)
+✔ forward prices start after publication, exclude repeated picks, withhold incomplete cohorts (1.275395ms)
+Research archive verified 72 10
+✔ real Form 4 decoding and deploy archive replay (67.652898ms)
+✔ public feed excludes private fields, licensed data and owner-added symbols (22.706962ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 732.10118
+webkit 393 OK
+chromium 1440 OK
+firefox 390 OK
+chromium 820 OK
