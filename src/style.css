@@ -1118,3 +1118,69 @@ footer {
     font-size: 11px;
   }
 }
+.modepick {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.modepick button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--green);
+  border-color: var(--green);
+}
+.early .controls {
+  align-items: center;
+}
+.early .controls select {
+  width: 100%;
+  font-size: 14px;
+}
+.early .valuecheck {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.signalrow {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 15px;
+}
+.signalrow .company {
+  width: 100%;
+  font-size: 13px;
+  font-weight: 450;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.signalrow .company b {
+  color: var(--cyan);
+  font-size: 15px;
+  margin-right: 5px;
+}
+.signalrow .company span {
+  flex: 1;
+}
+.signalrow .company small {
+  max-width: none;
+  font-size: 12px;
+}
+.signalrow .score {
+  font-size: 15px;
+}
+.signalrow p {
+  margin: 7px 0;
+}
+.signalrow details {
+  font-size: 12px;
+  border: 0;
+  padding: 9px 0 0;
+}
+.signalrow details .spread {
+  padding: 4px 0;
+}
+.early > details {
+  font-size: 13px;
+  border: none;
+}

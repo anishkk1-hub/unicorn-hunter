@@ -1,3 +1,5 @@
+import { discovery, standardLimits } from "./discovery";
+import { Early } from "./Early";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -182,6 +184,9 @@ function Login({ login, error, busy }) {
   );
 }
 function App() {
+  const [early, setEarly] = useState(true),
+    [limits, change] = useState(standardLimits);
+
   const [bundle, B] = useState<any>(),
     [busy, W] = useState(true),
     [error, E] = useState(""),
@@ -362,7 +367,7 @@ function App() {
               {[
                 ["t", "Company"],
                 ["score", "Score"],
-                ["rev", "FY growth"],
+                ["rev", "FY sales YoY"],
                 ["", "Revenue"],
                 ["confidence", "Evidence"],
                 ...(compact
@@ -538,7 +543,26 @@ function App() {
       </button>
     );
   };
-  let hero = top[0];
+  const prospects = discovery(rows, limits, +time);
+  const hero = early ? prospects[0] : top[0];
+  const modes = (
+    <div className="modepick">
+      <button aria-pressed={early} onClick={() => setEarly(true)}>
+        Early Signals
+      </button>
+      <button aria-pressed={!early} onClick={() => setEarly(false)}>
+        Overall Top 10
+      </button>
+    </div>
+  );
+  const discoveryProps = {
+    list: prospects,
+    limits,
+    change,
+    go,
+    universe: rows.length,
+  };
+
   return (
     <div
       className={"shell " + (fold ? "fold " : "") + (mobile ? "opened" : "")}
@@ -690,10 +714,10 @@ function App() {
                   <button className="lead" onClick={() => go(9, hero.t)}>
                     <small>
                       <Trophy />
-                      Highest ranked
+                      {early ? "Leading signal" : "Highest ranked"}
                     </small>
                     <strong>
-                      {hero.t} <em>{hero.score}</em>
+                      {hero.t} <em>{early ? hero.signal : hero.score}</em>
                     </strong>
                     <span>FY revenue {pc(hero.rev)}</span>
                   </button>
@@ -719,7 +743,7 @@ function App() {
                       Risk monitor
                     </small>
                     <strong>{risks.length} flagged</strong>
-                    <span>Top 10 with penalties</span>
+                    <span>Overall top 10 with penalties</span>
                   </button>
                 </div>
               )}
@@ -727,25 +751,33 @@ function App() {
                 <section className="ranking">
                   <div className="spread">
                     <h2>
-                      {guest ? "Top 10" : "Today’s top 10"}{" "}
+                      {early ? "Early discovery" : "Overall ranking"}{" "}
                       <span className="tag">Hunters</span>
                     </h2>
                     <button className="link" onClick={() => go(1)}>
                       View all <ArrowRight size={15} />
                     </button>
                   </div>
-                  {top.length < 10 && (
-                    <p>
-                      Only {top.length} companies pass the evidence, age and
-                      risk rules. Missing signals and speculative issuers are
-                      excluded.
-                    </p>
+                  {modes}
+                  {early ? (
+                    <Early {...discoveryProps} />
+                  ) : (
+                    <>
+                      {top.length < 10 && (
+                        <p>
+                          Only {top.length} companies pass the evidence, age and
+                          risk rules. Missing signals and speculative issuers
+                          are excluded.
+                        </p>
+                      )}
+                      {table(top, true)}
+                      <p>
+                        FY sales YoY measures annual revenue growth, not stock
+                        returns. Evidence measures coverage. Revenue sparklines
+                        show available fiscal years.
+                      </p>
+                    </>
                   )}
-                  {table(top, true)}
-                  <p>
-                    Score out of 100 · Evidence measures coverage. Revenue
-                    sparklines show available fiscal years.
-                  </p>
                 </section>
                 <div>
                   <section>
@@ -788,7 +820,9 @@ function App() {
                   </section>
                   <section>
                     <h2>
-                      {guest ? "How to read the scores" : "Since yesterday"}
+                      {guest
+                        ? "How to read the scores"
+                        : "Overall ranking since yesterday"}
                     </h2>
                     <p>
                       {prev
@@ -862,13 +896,20 @@ function App() {
           {page === 1 && (
             <>
               <section>
-                <h2>Highest qualifying scores</h2>
-                <p>
-                  Requires comparable annual sales, net margin, at least five
-                  supporting metrics, coverage ≥24 and no high-risk
-                  classification. Click a ticker for evidence.
-                </p>
-                {table(top)}
+                {modes}
+                {early ? (
+                  <Early {...discoveryProps} expanded />
+                ) : (
+                  <>
+                    <h2>Highest qualifying scores</h2>
+                    <p>
+                      Requires comparable annual sales, net margin, at least
+                      five supporting metrics, coverage ≥24 and no high-risk
+                      classification. Click a ticker for evidence.
+                    </p>
+                    {table(top)}
+                  </>
+                )}
               </section>
               <section>
                 <h2 className="down">Speculative · high risk</h2>

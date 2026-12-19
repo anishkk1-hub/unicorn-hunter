@@ -7,6 +7,15 @@ def exercise(browser,width,engine):
  p.on('pageerror',lambda e: errors.append(str(e)))
  p.goto('https://127.0.0.1:4173')
  p.locator('.ranking .company').first.wait_for()
+ assert 0<p.locator('.ranking .signalrow').count()<10
+ p.get_by_text('Why this score?',exact=True).first.click()
+ p.get_by_text('Smaller sales base',exact=True).first.wait_for()
+ p.locator('.valuecheck input').check()
+ p.get_by_text('No verified discount',exact=False).wait_for()
+ p.locator('.valuecheck input').uncheck()
+ p.locator('.early select').first.select_option('1')
+ p.locator('.early select').last.select_option('50')
+ p.get_by_text('Overall Top 10',exact=True).click()
  assert p.locator('.ranking .company').count()==10
  p.locator('.ranking .company').first.click()
  p.locator('.plot svg').wait_for()
@@ -40,6 +49,7 @@ def exercise(browser,width,engine):
  nav(10)
  assert p.locator('tbody tr').count()>10
  nav(0)
+ p.get_by_text('Overall Top 10',exact=True).click()
  p.locator('button[aria-label^="Watch "]').first.click()
  p.locator('.toast').first.wait_for()
  nav(11)
@@ -69,7 +79,7 @@ def exercise(browser,width,engine):
  print(engine,width,'OK',flush=True)
  p.close()
 with sync_playwright() as pw:
- for eng,width in [('webkit',393),('chromium',1440),('firefox',390),('chromium',820)]:
+ for eng,width in ([('chromium',390),('chromium',1440)] if os.getenv('CHROMIUM_ONLY') else [('webkit',393),('chromium',1440),('firefox',390),('chromium',820)]):
   b=getattr(pw,eng).launch(**({'executable_path':os.getenv('CHROME','/tmp/chromium'),'args':['--no-sandbox','--disable-gpu']} if eng=='chromium' else {}))
   exercise(b,width,eng)
   b.close()

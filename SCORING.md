@@ -36,3 +36,21 @@ Terminal equity value = starting annual revenue × (1+growth)^years × net margi
 Forward tracking starts with the first saved top-ten observation for each CIK. It uses the first recorded benchmark close after the UTC ranking day within seven days, then the first matched observation on or after the horizon within six more days. Horizons are one week and 1, 3, 6, 12, 36 and 60 calendar months, clamped to month end. All comparisons are against SPY or QQQ as ETF proxies. No retrospective selections. When a due issuer lacks a complete observed path, a gap exceeds seven days, or a single observed price move exceeds 40% in absolute value, the whole cohort is withheld. This conservative guard cannot correct unrecorded actions. Missing or delisted issuers are not silently dropped.
 
 Mean and median are equally weighted by unique issuer. Outperformance compares each return with the matched proxy over that issuer's dates. Multiple rates use ending prices only. Drawdown uses the worst observed close versus running peak. Volatility uses the population standard deviation of observed simple returns times √252. The displayed risk ratio annualises mean return divided by standard deviation assuming zero cash rate. It is not a validated Sharpe estimate. No dividend, fee, tax, FX or full corporate-action reconciliation is included in tracking. Sparse observations can distort every metric. No historical return has been imputed.
+
+## Early Signals · version 1
+
+This separate discovery screen leaves historical rankings, overall weights, alerts and the existing archive unchanged. It favours smaller businesses with improving financial results. Sales are a measure of business scale. They cannot establish market value, investor attention or a stock's past return.
+
+Default eligibility requires an eligible overall score with no measured penalty, outside Finance, annual revenue from $100M through $3B, annual revenue growth above zero and latest comparable quarterly YoY revenue growth of at least 10%. Both rates must be strictly below 100%. The quarter must end within 210 days of evaluation. Annual free cash flow must be positive, net margin change at least −5 percentage points, liabilities/equity between 0 and 2, diluted share growth at most 10% and annual FCF change available. Either annual margin improves or quarterly YoY growth exceeds the comparable YoY rate a year earlier. Missing acceleration earns zero. Known capitalisation outside $300M–$10B is excluded. Public data omits prices and cannot enforce the capitalisation bounds.
+
+Each fraction is clamped separately to [0,1]. Sum these points and round to the nearest tenth. Ties use ticker order. Percentage values are in points.
+
+- 25 × (1 − annual revenue / selected sales ceiling)
+- 20 × quarterly growth acceleration / 30
+- 15 × change in annual net margin / 5
+- 15 × annual free cash flow margin / 20
+- 10 if free cash flow increased
+- 10 × (1 − liabilities/equity / 2)
+- 5 × (1 − diluted share growth / 10)
+
+The optional relative valuation filter requires a positive estimated P/S strictly below the median of at least three other same-sector issuers with positive P/S, same-day quotes no older than six days and share counts within 180 days of the quote. Peer fiscal year-ends must be less than 550 days old. Missing comparisons do not qualify. A lower multiple can reflect weaker prospects. Scores do not estimate the probability of a return.
