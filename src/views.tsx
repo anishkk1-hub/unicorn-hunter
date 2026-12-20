@@ -29,9 +29,15 @@ export function Feed({ items }) {
               {x.classification ? (
                 <>
                   <strong>{x.classification.label}</strong>{" "}
-                  <Link url={x.classification.url}>
-                    SIC {x.classification.code}
-                  </Link>
+                  <a
+                    href={`https://www.sec.gov/search-filings/standard-industrial-classification-sic-code-list#:~:text=${encodeURIComponent(x.classification.code)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="View this industry in the SEC code list"
+                    aria-label={`SIC ${x.classification.code} in the SEC industry directory (opens in a new tab)`}
+                  >
+                    SIC {x.classification.code} ↗
+                  </a>
                   <small>
                     SEC classification retrieved {when(x.classification.at)}
                   </small>

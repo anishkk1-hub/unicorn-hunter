@@ -64,6 +64,13 @@ def exercise(browser,width,engine):
  nav(6)
  assert p.locator("article details").count()>0
  nav(7)
+ links=p.locator('.ipoIndustry a')
+ assert links.count()==20
+ for link in links.all():
+  code=link.inner_text().split()[1]
+  assert link.get_attribute('href')=='https://www.sec.gov/search-filings/standard-industrial-classification-sic-code-list#:~:text='+code
+  assert link.get_attribute('target')=='_blank'
+ assert p.get_by_role('link',name='SIC 1311 in the SEC industry directory').count()==1
  choice=p.get_by_label('IPO industry')
  choice.wait_for()
  assert p.locator('.ipoIndustry').count()==20
