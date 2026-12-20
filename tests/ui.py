@@ -64,6 +64,16 @@ def exercise(browser,width,engine):
  nav(6)
  assert p.locator("article details").count()>0
  nav(7)
+ choice=p.get_by_label('IPO industry')
+ choice.wait_for()
+ assert p.locator('.ipoIndustry').count()==20
+ choice.select_option(label='Pharmaceutical Preparations')
+ assert 0<p.locator('.ipoIndustry').count()<20
+ assert all('SIC 2834' in text for text in p.locator('.ipoIndustry').all_inner_texts())
+ assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+ choice.select_option('')
+ p.get_by_text('Prospectuses',exact=True).click()
+ assert p.locator('.ipoIndustry').count()==3
  p.get_by_text('Calendar month').click()
  nav(16)
  p.locator('input[type=range]').first.press('ArrowRight')

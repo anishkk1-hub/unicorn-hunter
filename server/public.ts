@@ -1,3 +1,4 @@
+import { industry } from "./industry.ts";
 import { defaults, type Row } from "../src/engine.ts";
 import { initial } from "./store.ts";
 export function publication(latest?: Row | null) {
@@ -41,7 +42,10 @@ export function publication(latest?: Row | null) {
     );
   const feed = input.feed
     .filter((x) => /^https:\/\/www\.sec\.gov\/Archives\//.test(x.url))
-    .map(({ url, form, name, date, at }) => ({ url, form, name, date, at }));
+    .map((f) => {
+      const { url, form, name, date, at } = f;
+      return { url, form, name, date, at, classification: industry(f) };
+    });
   const at = rows
     .map((x) => x.at)
     .sort()

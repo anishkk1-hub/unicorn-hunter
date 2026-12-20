@@ -1184,3 +1184,22 @@ footer {
   font-size: 13px;
   border: none;
 }
+.ipoIndustry {
+  color: var(--cyan);
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.item .ipoIndustry a {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 12px;
+}
+.controls label:has(select[aria-label="IPO industry"]) {
+  width: min(100%, 410px);
+  min-width: 0;
+}
+select[aria-label="IPO industry"] {
+  width: 100%;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}

@@ -286,3 +286,33 @@ test("peer discount requires matching recent quotes, share dates and three compa
   data[3].quote.date = "2026-12-17";
   assert.equal(discovery(data, opts, now).length, 0);
 });
+
+import { industry, updateIndustries } from "../server/industry.ts";
+test("SEC industry uses the issuer CIK and rejects unknown records", () => {
+  const filing = seed.feed.find(f => f.url.includes("/2131613/"));
+  const value = industry(filing);
+  assert.equal(value.code, "1700");
+  assert.equal(value.url,"https://data.sec.gov/submissions/CIK0002131613.json");
+  assert.equal(industry({...filing,form:"13F-HR"}),undefined);
+  assert.equal(industry({...filing,url:filing.url.replace("www.sec.gov","wrong.example")}),undefined);
+  assert.equal(industry({...filing,url:filing.url.replace("/2131613/","/9999999/"),classification:value}),undefined);
+  const items = publication().state.feed.filter(f => /^[SF]-1|424B4/.test(f.form));
+  assert.equal(items.length,23);
+  assert.ok(items.every(f => f.classification?.label));
+});
+test("industry refresh batches duplicate filings, checks identity, retains cached data",async()=>{
+ const sample = seed.feed.find(f => f.url.includes("/2131613/"));
+ const record = {...sample,url:sample.url.replace("/2131613/","/9999999/")};
+ const items = [record,{...record,form:"F-1/A"}];
+ let calls=0;
+ const read=async()=>{calls++;return {cik:"0009999999",sic:"1700",sicDescription:"Test category"}};
+ await updateIndustries(items,read,Date.now()+10000);
+ assert.equal(calls,1);
+ assert.ok(items.every(f=>industry(f).label==="Test category"));
+ for(const f of items){f.classification.at="2020-01-01";delete f.sicAttempt}
+ await updateIndustries(items,async()=>{throw Error("offline")},Date.now()+10000);
+ assert.equal(industry(items[0]).label,"Test category");
+ const other={...sample,url:sample.url.replace("/2131613/","/9999998/")};
+ await updateIndustries([other],read,Date.now()+10000);
+ assert.equal(industry(other),undefined);
+});

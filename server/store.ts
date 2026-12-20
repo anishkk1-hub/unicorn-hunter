@@ -1,3 +1,4 @@
+import { industry } from "./industry.ts";
 import { getStore } from "@netlify/blobs";
 import { readFileSync } from "node:fs";
 import { gzipSync, gunzipSync } from "node:zlib";
@@ -64,8 +65,12 @@ export async function record(state: Row, weights: number[]) {
 }
 export async function start() {
   let current = await unpack("latest");
-  if (current) return current;
+  if (current) {
+    for (const f of current.feed) f.classification = industry(f);
+    return current;
+  }
   let seed = initial();
+  for (const f of seed.feed) f.classification = industry(f);
   if ((await db().setJSON("init", true, { onlyIfNew: true })).modified)
     await record(seed, defaults);
   return (await unpack("latest")) || seed;

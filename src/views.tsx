@@ -23,6 +23,24 @@ export function Feed({ items }) {
       {items.map((x, i) => (
         <div className="item" key={i}>
           <Link url={x.url}>{x.title || x.name}</Link>
+          {/^(?:[SF]-1(?:\/A)?|424B4)$/.test(x.form) && (
+            <div className="ipoIndustry">
+              Industry ·{" "}
+              {x.classification ? (
+                <>
+                  <strong>{x.classification.label}</strong>{" "}
+                  <Link url={x.classification.url}>
+                    SIC {x.classification.code}
+                  </Link>
+                  <small>
+                    SEC classification retrieved {when(x.classification.at)}
+                  </small>
+                </>
+              ) : (
+                "Unavailable"
+              )}
+            </div>
+          )}
           <small>
             {x.form || x.t} · {x.date?.slice(0, 10)} · retrieved {when(x.at)}
           </small>
@@ -459,6 +477,7 @@ export function Extra({
   flash,
   table,
 }) {
+  let [industryFilter, setIndustryFilter] = useState("");
   let [i, I] = useState(0),
     [period, D] = useState(7),
     [query, Q] = useState(""),
@@ -694,7 +713,26 @@ export function Extra({
         />
       </section>
     );
-  if (page === 7)
+  if (page === 7) {
+    const filings: Row[] = state.feed
+      .filter((x) =>
+        i === 3
+          ? x.form === "424B4"
+          : /^[SF]-1/.test(x.form) &&
+            (i === 0 ||
+              (i === 1 &&
+                x.date >= date &&
+                Date.parse(x.date) < Date.parse(date) + 7 * 864e5) ||
+              (i === 2 && x.date.startsWith(date.slice(0, 7)))),
+      )
+      .sort((a, b) => b.date.localeCompare(a.date));
+    const labelOf = (f: Row): string =>
+      f.classification?.label || "Unavailable";
+    const labels = [...new Set(filings.map(labelOf))].sort();
+    const selected = labels.includes(industryFilter) ? industryFilter : "";
+    const filtered = filings.filter(
+      (f) => !selected || labelOf(f) === selected,
+    );
     return (
       <>
         <section>
@@ -737,20 +775,30 @@ export function Extra({
               ))}
             </>
           ) : (
-            <Feed
-              items={state.feed
-                .filter((x) =>
-                  i === 3
-                    ? x.form === "424B4"
-                    : /^[SF]-1/.test(x.form) &&
-                      (i === 0 ||
-                        (i === 1 &&
-                          x.date >= date &&
-                          Date.parse(x.date) < Date.parse(date) + 7 * 864e5) ||
-                        (i === 2 && x.date.startsWith(date.slice(0, 7)))),
-                )
-                .sort((a, b) => b.date.localeCompare(a.date))}
-            />
+            <>
+              <div className="controls">
+                <label>
+                  Industry
+                  <select
+                    aria-label="IPO industry"
+                    value={selected}
+                    onChange={(e) => setIndustryFilter(e.target.value)}
+                  >
+                    <option value="">All industries</option>
+                    {labels.map((label) => (
+                      <option key={label} value={label}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <small>
+                  {filtered.length} of {filings.length} filings · SEC issuer
+                  classifications
+                </small>
+              </div>
+              <Feed items={filtered} />{" "}
+            </>
           )}
         </section>
         <Empty>
@@ -759,6 +807,7 @@ export function Extra({
         </Empty>
       </>
     );
+  }
   if (page === 14) {
     let messages = [
       ...events

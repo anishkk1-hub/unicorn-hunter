@@ -1,3 +1,4 @@
+import { updateIndustries } from "./industry.ts";
 import { ownership } from "./insiders.ts";
 import { XMLParser } from "fast-xml-parser";
 import { indexURL, normalize } from "./sec.ts";
@@ -67,6 +68,8 @@ export async function collect(old: Row, focus = "") {
       return [];
     }
   }
+  state.feed = old.feed.map((x) => ({ ...x }));
+  if (!focus) await updateIndustries(state.feed, request, deadline);
   let list = await attempt("SEC directory", async () => {
     let data = (await request(indexURL)).data.filter(
       (a) =>
@@ -200,7 +203,7 @@ export async function collect(old: Row, focus = "") {
         at,
       ),
     );
-    state.feed = unique([...news, ...old.feed], "url").slice(0, 500);
+    state.feed = unique([...news, ...state.feed], "url").slice(0, 500);
   }
   if (
     Date.now() < deadline &&
