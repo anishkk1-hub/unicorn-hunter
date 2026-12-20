@@ -1,0 +1,45 @@
+name: Public research
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '21 */4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: research-publisher
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts && npm test && npm run build
+      - name: Restore previous public research
+        run: |
+          if git show-ref --verify --quiet refs/remotes/origin/research-data; then
+            git show origin/research-data:research.json > previous.json
+          fi
+      - run: node server/refresh-public.mjs
+        env:
+          SEC_CONTACT: ${{ vars.SEC_CONTACT }}
+      - name: Publish only public files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if test -s previous.json; then
+            git worktree add -b research-data ../release origin/research-data
+            git -C ../release rm -r .
+          else
+            git worktree add --orphan -b research-data ../release
+          fi
+          cp -r dist/* ../release/
+          cd ../release
+          git add .
+          git diff --cached --quiet || git commit -m "Publish public research from $GITHUB_SHA"
+          git push origin HEAD:research-data
