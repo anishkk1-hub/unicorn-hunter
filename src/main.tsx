@@ -1,3 +1,4 @@
+import { publicResearch } from "./publicResearch.ts";
 import { discovery, standardLimits } from "./discovery";
 import { Early } from "./Early";
 import React, { useEffect, useState } from "react";
@@ -212,15 +213,7 @@ function App() {
     try {
       let r =
         action === "load" && !ownerRoute
-          ? await fetch("/.netlify/functions/published", {
-              credentials: "omit",
-            })
-              .then(async (response) => {
-                if (!response.ok)
-                  throw Error("Research is temporarily unavailable");
-                return response.json();
-              })
-              .catch(() => fetch("/snapshot.json").then((res) => res.json()))
+          ? await publicResearch()
           : await api(action, params);
       if (action === "login" || action === "save") r = await api();
       if (action === "logout") {
@@ -697,7 +690,7 @@ function App() {
           <div className="status">
             <i />{" "}
             {guest
-              ? "Public SEC research · latest retrieval"
+              ? `Public SEC research · ${bundle.source} · latest retrieval`
               : "Historical filings · ranked"}{" "}
             {when(state.rankedAt)} · {rows.length} issuers{" "}
             {+time - Date.parse(state.rankedAt) > 36 * 36e5 && (
